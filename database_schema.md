@@ -1,0 +1,61 @@
+## مخطط قاعدة البيانات المقترح لتطبيق المزادات
+
+### 1. جدول المستخدمين (Users)
+- `user_id` (مفتاح أساسي، INT، تلقائي الزيادة)
+- `username` (VARCHAR، فريد، لا يمكن أن يكون فارغًا)
+- `email` (VARCHAR، فريد، لا يمكن أن يكون فارغًا)
+- `password_hash` (VARCHAR، لا يمكن أن يكون فارغًا)
+- `is_verified` (BOOLEAN، القيمة الافتراضية FALSE)
+- `profile_picture_url` (VARCHAR، يمكن أن يكون فارغًا)
+- `bio` (TEXT، يمكن أن يكون فارغًا)
+- `registration_date` (DATETIME، القيمة الافتراضية CURRENT_TIMESTAMP)
+
+### 2. جدول المنتجات (Products)
+- `product_id` (مفتاح أساسي، INT، تلقائي الزيادة)
+- `user_id` (مفتاح خارجي لجدول Users، INT، لا يمكن أن يكون فارغًا)
+- `title` (VARCHAR، لا يمكن أن يكون فارغًا)
+- `description` (TEXT، لا يمكن أن يكون فارغًا)
+- `category_id` (مفتاح خارجي لجدول Categories، INT، لا يمكن أن يكون فارغًا)
+- `starting_bid` (DECIMAL(10, 2)، لا يمكن أن يكون فارغًا)
+- `current_bid` (DECIMAL(10, 2)، القيمة الافتراضية `starting_bid`)
+- `auction_end_time` (DATETIME، لا يمكن أن يكون فارغًا)
+- `product_condition` (ENUM('جديد', 'مستعمل')، لا يمكن أن يكون فارغًا)
+- `status` (ENUM('نشط', 'منتهى', 'ملغى')، القيمة الافتراضية 'نشط')
+- `created_at` (DATETIME، القيمة الافتراضية CURRENT_TIMESTAMP)
+
+### 3. جدول التصنيفات (Categories)
+- `category_id` (مفتاح أساسي، INT، تلقائي الزيادة)
+- `name` (VARCHAR، فريد، لا يمكن أن يكون فارغًا)
+
+### 4. جدول صور المنتجات (Product_Images)
+- `image_id` (مفتاح أساسي، INT، تلقائي الزيادة)
+- `product_id` (مفتاح خارجي لجدول Products، INT، لا يمكن أن يكون فارغًا)
+- `image_url` (VARCHAR، لا يمكن أن يكون فارغًا)
+
+### 5. جدول المزايدات (Bids)
+- `bid_id` (مفتاح أساسي، INT، تلقائي الزيادة)
+- `product_id` (مفتاح خارجي لجدول Products، INT، لا يمكن أن يكون فارغًا)
+- `user_id` (مفتاح خارجي لجدول Users، INT، لا يمكن أن يكون فارغًا)
+- `bid_amount` (DECIMAL(10, 2)، لا يمكن أن يكون فارغًا)
+- `bid_time` (DATETIME، القيمة الافتراضية CURRENT_TIMESTAMP)
+
+### 6. جدول التقييمات (Reviews)
+- `review_id` (مفتاح أساسي، INT، تلقائي الزيادة)
+- `reviewer_user_id` (مفتاح خارجي لجدول Users، INT، لا يمكن أن يكون فارغًا، المستخدم الذي قام بالتقييم)
+- `reviewed_user_id` (مفتاح خارجي لجدول Users، INT، لا يمكن أن يكون فارغًا، المستخدم الذي تم تقييمه)
+- `product_id` (مفتاح خارجي لجدول Products، INT، يمكن أن يكون فارغًا، إذا كان التقييم خاصًا بمنتج معين)
+- `rating` (INT، لا يمكن أن يكون فارغًا، من 1 إلى 5)
+- `comment` (TEXT، يمكن أن يكون فارغًا)
+- `created_at` (DATETIME، القيمة الافتراضية CURRENT_TIMESTAMP)
+
+### العلاقات:
+- `Users` 1:M `Products` (المستخدم يضيف العديد من المنتجات)
+- `Categories` 1:M `Products` (التصنيف يحتوي على العديد من المنتجات)
+- `Products` 1:M `Product_Images` (المنتج يحتوي على العديد من الصور)
+- `Products` 1:M `Bids` (المنتج يتلقى العديد من المزايدات)
+- `Users` 1:M `Bids` (المستخدم يقوم بالعديد من المزايدات)
+- `Users` 1:M `Reviews` (كمراجع، المستخدم يقوم بالعديد من التقييمات)
+- `Users` 1:M `Reviews` (كمُقيّم، المستخدم يتلقى العديد من التقييمات)
+- `Products` 0:M `Reviews` (المنتج يمكن أن يكون له تقييمات، ولكن ليس بالضرورة)
+
+
